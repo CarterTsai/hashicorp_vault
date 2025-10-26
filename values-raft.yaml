@@ -1,0 +1,49 @@
+global:
+  imagePullSecrets: []
+
+server:
+  image:
+    repository: hashicorp/vault
+    tag: "1.20.0"                        # 釘住 Vault 版本（預設 chart 可能不是 1.20.0）
+  ha:
+    enabled: false
+    replicas: 1
+    # raft:
+    #   enabled: false
+      # 每個 Pod 會有各自的 PVC，請替換成你的 StorageClass
+      # setNodeId: true
+  dataStorage:
+    enabled: true
+    size: 5Gi
+    storageClass: "hostpath"   # ★請改成你的 StorageClass
+  auditStorage:
+    enabled: true
+    size: 5Gi
+    storageClass: "hostpath"
+
+  # 預設教學常關閉 TLS；生產請開啟 TLS（見下方注意事項）
+  extraEnvironmentVars:
+    VAULT_LOG_LEVEL: "info"
+  listeners:
+    - tcp:
+        address: "0.0.0.0:8200"
+        tls_disable: "false"               # ★PoC 可先關；生產請配憑證後設為 false
+  ui:
+    enabled: true
+
+  service:
+    enabled: true
+    type: ClusterIP
+    ports:
+      - name: http
+        port: 8200
+        targetPort: 8200
+
+  readinessProbe:
+    enabled: true
+
+injector:
+  enabled: true
+
+csi:
+  enabled: true                           # 如要用 Secrets Store CSI Driver，先開著（下節會安裝 Provider）
