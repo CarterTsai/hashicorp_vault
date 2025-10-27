@@ -1,6 +1,15 @@
 Vault
 ==================
 
+```powershell
+Set-Alias -Name kn -Value kubectl.exe
+```
+
+```bash
+# 切換namespace
+kubectl.exe config set-context --current --namespace=vault
+```
+
 ### add hashicorp helm repo
 kubectl create namespace vault
 helm repo add hashicorp https://helm.releases.hashicorp.com -n vault
